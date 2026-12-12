@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MarginOS | A quiet place to study</title>
+  <meta name="description" content="MarginOS is an offline study OS for e-ink tablets: books, read aloud, handwriting, a private on-device tutor, a planner and quiet games in one calm place.">
+  <meta name="theme-color" content="#23232B">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MarginOS | A quiet place to study">
+  <meta property="og:description" content="An offline study OS for e-ink tablets. Read, listen, write by hand, ask a private tutor and plan the next session.">
+  <meta property="og:image" content="https://syded74.github.io/assets/og.png">
+  <meta property="og:url" content="https://syded74.github.io/">
+  <link rel="canonical" href="https://syded74.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/margin-mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Cormorant-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+﻿/* MarginOS landing page. The page is a sheet of study paper: a violet margin
+   rule runs down the left, handwritten notes sit in the margin, and every
+   picture is a real capture from the OS inside a tablet frame. */
+
+@font-face { font-family: "Cormorant"; src: url(fonts/Cormorant-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url(fonts/Cormorant-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url(fonts/Cormorant-Italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(fonts/Inter-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(fonts/Inter-SemiBold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url(fonts/Caveat-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/JetBrainsMono-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #23232b;
+  --graphite: #5d5e6b;
+  --rule: #c5c7d9;
+  --faint: #e9eaf2;
+  --violet: #5b3fe0;
+  --lilac: #a78bfa;
+  --wash: #eceafb;
+  --gutter: 6rem;          /* left of the margin rule: numbers and notes live here */
+  --measure: 62ch;
+  --serif: "Cormorant", "Cormorant Garamond", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hand: "Caveat", "Segoe Print", cursive;
+  font: 400 1.0625rem/1.6 var(--sans);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+img, video { display: block; max-width: 100%; height: auto; }
+figure { margin: 0; }
+p { margin: 0 0 1rem; max-width: var(--measure); }
+a { color: inherit; text-decoration-color: var(--lilac); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+a:hover { text-decoration-color: var(--violet); }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3 { margin: 0; font-weight: 700; }
+h2 { font-family: var(--serif); font-size: clamp(2.3rem, 4.6vw, 3.9rem); line-height: 1; letter-spacing: -.005em; max-width: 18ch; }
+h3 { font-size: 1.15rem; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
+section[id] { scroll-margin-top: 4.5rem; }
+
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: #fff; padding: .6rem 1rem; z-index: 50; border-radius: 6px; }
+.skip:focus { top: 1rem; }
+
+/* The column, with its margin rule. Sections carry no vertical padding of
+   their own so the rule runs unbroken from header to footer. */
+.wrap { position: relative; width: min(1240px, 100%); margin-inline: auto; padding: 0 clamp(1.25rem, 3vw, 2.5rem) 0 calc(var(--gutter) + clamp(1.25rem, 3vw, 2.5rem)); }
+.wrap::before {
+  content: ""; position: absolute; top: 0; bottom: 0;
+  left: calc(var(--gutter) + clamp(1.25rem, 3vw, 2.5rem) - 1.75rem);
+  width: 2px; background: var(--lilac); opacity: .75;
+  transform-origin: top; animation: rule-in 1.1s cubic-bezier(.6, .1, .2, 1) both;
+}
+@keyframes rule-in { from { transform: scaleY(0); } }
+
+.note { font-family: var(--hand); font-weight: 500; color: var(--violet); font-size: 1.5rem; line-height: 1.05; max-width: none; }
+
+/* Header */
+.top { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--faint); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: .85rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 600; font-size: 1.1rem; letter-spacing: -.01em; text-decoration: none; }
+.brand.small { font-size: 1rem; }
+nav { display: flex; align-items: center; gap: clamp(.9rem, 2.4vw, 2rem); flex-wrap: wrap; }
+nav a { font-size: .94rem; text-decoration: none; color: var(--graphite); }
+nav a:hover { color: var(--ink); text-decoration: underline; }
+nav .nav-cta { color: #fff; background: var(--ink); padding: .45rem .95rem; border-radius: 999px; }
+nav .nav-cta:hover { background: var(--violet); color: #fff; text-decoration: none; }
+
+/* Buttons */
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.button { display: inline-flex; align-items: center; gap: .5rem; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 999px; padding: .8rem 1.35rem; font-weight: 600; font-size: .98rem; text-decoration: none; transition: background .15s, color .15s; }
+.button:hover { background: var(--wash); }
+.button.primary { background: var(--ink); color: #fff; }
+.button.primary:hover { background: var(--violet); border-color: var(--violet); }
+
+/* Tablet frame: a dark e-reader with a wider chin, as the mark has. */
+.device { background: var(--ink); border-radius: clamp(1.2rem, 3vw, 2.3rem); padding: 5% 5% 11%; box-shadow: 0 40px 70px -40px rgba(35, 35, 43, .55), inset 0 0 0 1px rgba(255, 255, 255, .06); position: relative; }
+.device::after { content: ""; position: absolute; left: 50%; bottom: 4.2%; width: 12%; height: .35rem; translate: -50% 0; border-radius: 999px; background: rgba(255, 255, 255, .14); }
+.device.small { border-radius: 1.1rem; display: block; }
+.device.small::after { height: .2rem; }
+.screen { display: block; position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #fff; border-radius: .3rem; }
+.screen > img, .screen > video { width: 100%; height: 100%; object-fit: cover; }
+.layer { position: absolute; inset: 0; opacity: 0; }
+.layer.is-on { opacity: 1; }
+/* An e-ink page change: a quick dark flash, then the new page. */
+.screen::after { content: ""; position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
+.screen.flash::after { animation: eink .32s steps(1, end); }
+@keyframes eink { 0% { opacity: 1; } 45% { opacity: 0; } 100% { opacity: 0; } }
+
+/* Hero */
+.hero .wrap { padding-top: clamp(3rem, 7vw, 6rem); padding-bottom: clamp(3.5rem, 7vw, 6.5rem); }
+.hero { background: repeating-linear-gradient(to bottom, transparent 0 calc(2.5rem - 1px), #f1f1f7 calc(2.5rem - 1px) 2.5rem); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.kicker { font-weight: 600; color: var(--graphite); font-size: .98rem; margin-bottom: 1.4rem; }
+h1 { font-family: var(--serif); font-size: clamp(3.4rem, 7.2vw, 6.6rem); line-height: .92; letter-spacing: -.012em; }
+.lede { font-size: clamp(1.1rem, 1.6vw, 1.28rem); line-height: 1.55; margin-top: 1.8rem; color: #3a3a45; max-width: 36rem; }
+.hero-copy { position: relative; }
+.hero-note { margin: 2.25rem 0 0; transform: rotate(-2deg); transform-origin: left; opacity: 0; animation: note-in .6s .9s ease-out forwards; }
+.hero-note::before { content: ""; display: inline-block; width: 2.2rem; height: 2px; background: var(--violet); vertical-align: .35em; margin-right: .6rem; }
+@keyframes note-in { to { opacity: 1; } }
+.hero-device { position: relative; max-width: 26rem; justify-self: center; width: 100%; }
+.switcher { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.25rem; justify-content: center; }
+.switcher button { border: 1.5px solid var(--rule); background: var(--paper); border-radius: 999px; padding: .38rem .85rem; font-size: .9rem; font-weight: 600; color: var(--graphite); }
+.switcher button:hover { border-color: var(--ink); color: var(--ink); }
+.switcher button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.switcher .play::before { content: ""; display: inline-block; width: 0; height: 0; border-left: .5em solid currentColor; border-block: .32em solid transparent; margin-right: .45em; vertical-align: .02em; }
+.switch-note { text-align: center; margin-top: .6rem; transform: rotate(-1.5deg); font-size: 1.35rem; }
+
+/* Statement band */
+.intro-band { background: var(--ink); color: #fff; }
+.intro-band .wrap { padding-block: clamp(3.5rem, 7vw, 6rem); }
+.intro-band .wrap::before { background: var(--lilac); opacity: .55; }
+.statement { font-family: var(--serif); font-weight: 500; font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.12; max-width: 30ch; }
+.facts { list-style: none; padding: 0; margin: 2.75rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.facts li { border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 1rem; color: #d6d6e2; font-size: .98rem; }
+.facts strong { display: block; color: #fff; font-weight: 600; margin-bottom: .3rem; }
+
+/* Section heads */
+.section-head { max-width: 46rem; margin-bottom: clamp(2rem, 4vw, 3.25rem); }
+.section-head p { margin-top: 1rem; color: var(--graphite); font-size: 1.1rem; }
+.session .wrap, .tools .wrap, .runs .wrap, .roadmap .wrap, .faq-band .wrap, .breaks .wrap, .offline .wrap, .about .wrap { padding-top: clamp(4rem, 8vw, 7rem); padding-bottom: clamp(4rem, 8vw, 7rem); }
+
+/* The study session */
+.story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(2rem, 6vw, 6rem); }
+.steps { list-style: none; padding: 0; margin: 0; }
+.step { position: relative; min-height: 72vh; padding-block: 2rem; opacity: .38; transition: opacity .35s; }
+.step:first-child { padding-top: 0; }
+.step:last-child { min-height: 50vh; }
+.step.is-active { opacity: 1; }
+.step h3 { font-family: var(--serif); font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.05; font-weight: 700; margin-bottom: 1rem; letter-spacing: 0; }
+.step p { font-size: 1.08rem; color: #3a3a45; }
+.num { position: absolute; left: calc(-1 * var(--gutter) + .4rem); top: 1.4rem; font-family: var(--hand); color: var(--violet); font-size: 3rem; line-height: 1; width: 3rem; text-align: center; }
+.step:first-child .num { top: -.6rem; }
+.num::after { content: ""; position: absolute; inset: -.15rem -.2rem -.05rem -.35rem; border: 2px solid var(--lilac); border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%; transform: rotate(-8deg); opacity: 0; transition: opacity .3s; }
+.step.is-active .num::after { opacity: 1; }
+.step-shot { display: none; }
+.stage { position: sticky; top: 5.5rem; align-self: start; width: min(25rem, 100%, calc((100vh - 9.5rem) * .68)); justify-self: center; }
+.stage-note { text-align: center; margin-top: 1rem; transform: rotate(-2deg); }
+
+/* Games */
+.breaks { background: var(--wash); }
+.breaks .wrap::before { background: var(--violet); opacity: .45; }
+.shelf { list-style: none; margin: 0; padding: .5rem 0 1.5rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 17rem); gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-color: var(--lilac) transparent; }
+.shelf > li { scroll-snap-align: start; }
+.tile, .tool { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0; }
+.tile .device, .tool .device { transition: transform .25s ease; }
+.tile:hover .device, .tool:hover .device { transform: translateY(-4px); }
+.tile-text { display: block; margin-top: 1rem; }
+.tile-text strong, .tool strong { display: block; font-size: 1.05rem; font-weight: 600; }
+.tile-text span, .tool > span:last-child { display: block; color: var(--graphite); font-size: .95rem; margin-top: .15rem; }
+.shelf-hint { margin: .25rem 0 0; font-size: 1.3rem; }
+
+/* Tools */
+.toolbox { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 2rem; }
+.tool { display: grid; grid-template-columns: minmax(7rem, 9.5rem) 1fr; grid-template-rows: auto auto; column-gap: 1.25rem; align-content: center; align-items: end; }
+.tool .device { grid-row: 1 / 3; }
+.tool strong { align-self: end; }
+.tool > span:last-child { align-self: start; }
+
+/* Offline */
+.offline { border-top: 1px solid var(--faint); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+.offline h2 { margin-bottom: 1.5rem; }
+.ledger { margin: 0; border-top: 2px solid var(--ink); }
+.ledger div { padding: 1.4rem 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; }
+.ledger dt { font-family: var(--hand); color: var(--violet); font-size: 1.6rem; line-height: 1.1; }
+.ledger dd { margin: 0; }
+
+/* Where it runs */
+.runs { background: #fafafd; border-block: 1px solid var(--faint); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 40rem; }
+th, td { text-align: left; vertical-align: top; padding: 1.1rem 1rem 1.1rem 0; border-bottom: 1px solid var(--rule); }
+thead th { font-size: .9rem; color: var(--graphite); font-weight: 600; border-bottom: 2px solid var(--ink); }
+tbody th { font-weight: 600; width: 30%; }
+td:last-child { color: #3a3a45; }
+.status { display: inline-block; border-radius: 999px; padding: .15rem .7rem; font-size: .85rem; font-weight: 600; border: 1.5px solid var(--ink); white-space: nowrap; }
+.status.ok { background: var(--ink); color: #fff; }
+.status.next { border-color: var(--violet); color: var(--violet); }
+
+/* Roadmap */
+.road { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.road li { border-top: 2px solid var(--ink); padding-top: 1.25rem; }
+.road h3 { margin-bottom: .6rem; }
+.road p { color: #3a3a45; }
+
+/* About us: goal and vision as margin-noted statements, the founder beside them */
+.about { border-top: 1px solid var(--faint); }
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .9fr); gap: clamp(2.5rem, 6vw, 5.5rem); align-items: start; }
+.creed-item { position: relative; padding-bottom: 2.25rem; }
+.creed-item + .creed-item { border-top: 1px solid var(--rule); padding-top: 2.25rem; }
+.creed-label { position: absolute; left: calc(-1 * var(--gutter) - 1.25rem); width: calc(var(--gutter) - 1.25rem); top: .1rem; text-align: right; transform: rotate(-4deg); font-size: 1.45rem; }
+.creed-item + .creed-item .creed-label { top: 2.35rem; }
+.creed h3 { font-family: var(--serif); font-size: clamp(1.75rem, 2.8vw, 2.35rem); line-height: 1.08; font-weight: 700; letter-spacing: 0; margin-bottom: 1rem; max-width: 24ch; }
+.creed p:not(.note) { color: #3a3a45; }
+.founder { background: var(--wash); border-radius: 1.5rem; padding: clamp(1.75rem, 3vw, 2.5rem); position: sticky; top: 6rem; }
+.founder-mark { display: block; width: 5.75rem; height: auto; margin-bottom: 1.5rem; }
+.founder-role { font-weight: 600; font-size: .92rem; color: var(--violet); margin-bottom: .35rem; }
+.founder h3 { font-family: var(--serif); font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1; font-weight: 700; letter-spacing: 0; margin-bottom: 1rem; }
+.founder p:not(.note):not(.founder-role) { color: #3a3a45; }
+.step p.credit { margin-top: .6rem; font-size: .78rem; line-height: 1.45; color: var(--graphite); }
+
+/* FAQ */
+.faq-band { border-top: 1px solid var(--faint); }
+.faq-band h2 { margin-bottom: 2rem; }
+.faq { max-width: 50rem; border-top: 2px solid var(--ink); }
+details { border-bottom: 1px solid var(--rule); }
+summary { list-style: none; cursor: pointer; padding: 1.2rem 2.5rem 1.2rem 0; font-weight: 600; font-size: 1.08rem; position: relative; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; position: absolute; right: .25rem; top: .85rem; font-family: var(--hand); font-size: 2rem; color: var(--violet); line-height: 1; transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { color: #3a3a45; padding-bottom: 1.2rem; margin: 0; }
+
+/* Footer */
+.foot { border-top: 1px solid var(--faint); font-size: .92rem; color: var(--graphite); }
+.foot .bar { padding-block: 1.6rem; }
+.foot-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+
+/* Lightbox */
+.lightbox { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; }
+.lightbox::backdrop { background: rgba(23, 23, 29, .94); }
+.lb-frame { min-height: 100%; display: grid; place-items: center; align-content: center; gap: 1rem; padding: 1.5rem; }
+.device.large { width: min(31rem, 88vw, calc((100vh - 9rem) * .68)); padding: 1.5rem 1.5rem 3.2rem; border-radius: 2rem; }
+.lb-caption { color: #fff; text-align: center; max-width: 36rem; margin: 0; }
+.lb-controls { display: flex; gap: .6rem; }
+.lb-controls button { border: 1.5px solid rgba(255, 255, 255, .5); background: transparent; color: #fff; border-radius: 999px; padding: .5rem 1.1rem; font-weight: 600; font-size: .92rem; }
+.lb-controls button:hover { background: #fff; color: var(--ink); }
+
+/* Narrower screens: the margin narrows, the story stacks */
+@media (max-width: 960px) {
+  :root { --gutter: 2.75rem; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-note { position: static; transform: rotate(-2deg); margin-top: 1.75rem; width: auto; }
+  .hero-device { max-width: 24rem; }
+  .switch-note { display: none; }
+  .story { grid-template-columns: 1fr; }
+  .stage { display: none; }
+  .step { min-height: 0; opacity: 1; padding-block: 1.5rem 2.5rem; }
+  .step .num { left: calc(-1 * var(--gutter) - .25rem); top: 1.3rem; font-size: 2.3rem; }
+  .step:first-child .num { top: -.3rem; }
+  .num::after { opacity: 1; }
+  .step-shot { display: block; width: min(20rem, 100%); margin-top: 1.25rem; border-radius: .9rem; border: 10px solid var(--ink); border-bottom-width: 22px; aspect-ratio: 3 / 4; object-fit: cover; }
+  .facts, .road, .split, .about-grid { grid-template-columns: 1fr; }
+  .founder { position: static; }
+  .creed-label { position: static; width: auto; text-align: left; transform: rotate(-2deg); margin-bottom: .4rem; }
+  .toolbox { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ledger div { grid-template-columns: 1fr; gap: .25rem; }
+}
+@media (max-width: 560px) {
+  :root { --gutter: 1.6rem; font-size: 1rem; }
+  nav a:not(.nav-cta) { display: none; }
+  .num { display: none; }
+  .toolbox { grid-template-columns: 1fr; gap: 1.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hero-note { opacity: 1; }
+}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="MarginOS home"><img src="assets/margin-mark.svg" width="34" height="34" alt="">MarginOS</a>
+      <nav aria-label="Main">
+        <a href="#session">Study session</a>
+        <a href="#breaks">Games</a>
+        <a href="#tools">Tools</a>
+        <a href="#runs">Where it runs</a>
+        <a class="nav-cta" href="#about">About us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero: the real interface, tappable -->
+    <section class="hero sheet" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">A study OS for e-ink tablets</p>
+          <h1 id="hero-title">A quiet place<br> to study.</h1>
+          <p class="lede">MarginOS turns an e-ink tablet into an offline study desk. Your books, handwritten work, a tutor that runs on the tablet, your planner and a few good games live together, with no feeds, no ads and no account.</p>
+          <div class="actions">
+            <a class="button primary" href="#session">Follow a study session</a>
+            <a class="button" href="#about">Meet the founder</a>
+          </div>
+          <p class="note hero-note" aria-hidden="true">every screen on this page is a real capture from the running OS</p>
+        </div>
+
+        <figure class="hero-device">
+          <div class="device" id="hero-screen">
+            <div class="screen">
+              <img class="layer is-on" data-screen="home" src="assets/screens/home.webp" width="900" height="1200" alt="MarginOS Home: Pride and Prejudice ready to resume, today's plan and a notebook">
+              <img class="layer" data-screen="library" src="assets/screens/library.webp" width="900" height="1200" loading="lazy" alt="Library list with book covers and reading progress">
+              <img class="layer" data-screen="read" src="assets/screens/reading.webp" width="900" height="1200" loading="lazy" alt="A page of Pride and Prejudice in the reader">
+              <img class="layer" data-screen="write" src="assets/screens/worksheet.webp" width="900" height="1200" loading="lazy" alt="A practice worksheet answered by hand with the pen">
+              <img class="layer" data-screen="sage" src="assets/screens/sage.webp" width="900" height="1200" loading="lazy" alt="Sage, the on-device tutor, answering a question about the water cycle with a labelled diagram">
+              <img class="layer" data-screen="apps" src="assets/screens/apps.webp" width="900" height="1200" loading="lazy" alt="The Apps screen: study tools, games and tools">
+              <video class="layer" data-screen="tour" muted playsinline loop preload="none" poster="assets/video/tour.webp" aria-label="A 25-second tour: Home, Library, turning pages in a book, Notebooks">
+                <source src="assets/video/tour.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="switcher" role="group" aria-label="Show a screen">
+            <button type="button" aria-pressed="true" data-show="home">Home</button>
+            <button type="button" aria-pressed="false" data-show="library">Library</button>
+            <button type="button" aria-pressed="false" data-show="read">Read</button>
+            <button type="button" aria-pressed="false" data-show="write">Write</button>
+            <button type="button" aria-pressed="false" data-show="sage">Sage</button>
+            <button type="button" aria-pressed="false" data-show="apps">Apps</button>
+            <button type="button" aria-pressed="false" data-show="tour" class="play">Watch the tour</button>
+          </div>
+          <figcaption class="note switch-note" aria-hidden="true">tap through the real screens</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- What it is for -->
+    <section class="intro-band" aria-labelledby="why-title">
+      <div class="wrap">
+        <h2 id="why-title" class="statement">One tablet for the whole study session. It works offline, keeps your questions on the device, and is designed for a screen that rewards stillness.</h2>
+        <ul class="facts">
+          <li><strong>Offline first.</strong> Once your books and the Sage model are on the tablet, the study tools work without Wi-Fi.</li>
+          <li><strong>Private by design.</strong> Sage answers on the tablet itself. There is no MarginOS account to make.</li>
+          <li><strong>Built for e-ink.</strong> Clear type, high-contrast controls and screens that change only when you ask.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- The study session: a real sequence, told with a sticky tablet -->
+    <section id="session" class="session sheet" aria-labelledby="session-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="session-title">An evening with one chapter</h2>
+          <p>Six steps, one tablet. Scroll and the tablet follows along.</p>
+        </header>
+
+        <div class="story">
+          <ol class="steps">
+            <li class="step is-active" data-media="s-read">
+              <span class="num" aria-hidden="true">1</span>
+              <h3>Read the chapter</h3>
+              <p>Open an EPUB, PDF or comic in Books. Set the type the way you like it, bookmark a passage and pick up on the same page tomorrow.</p>
+              <img class="step-shot" src="assets/screens/reading.webp" width="900" height="1200" loading="lazy" alt="A page of Pride and Prejudice in the reader">
+            </li>
+            <li class="step" data-media="s-listen">
+              <span class="num" aria-hidden="true">2</span>
+              <h3>Listen when your eyes are tired</h3>
+              <p>Read aloud speaks the page and underlines the sentence it is on. Make it slower, faster, quieter or louder from the bar at the top. It speaks English, Spanish, French, German, Italian, Portuguese, Dutch and Swahili, all offline.</p>
+              <video class="step-shot" src="assets/video/read-aloud.mp4" poster="assets/video/read-aloud.webp" muted playsinline loop preload="none" aria-label="Read aloud reading Pride and Prejudice, with the current sentence underlined"></video>
+            </li>
+            <li class="step" data-media="s-lookup">
+              <span class="num" aria-hidden="true">3</span>
+              <h3>Look up the word you skipped</h3>
+              <p>Hold a word to see its meaning from the offline dictionary. Tap the meaning to step through the others, highlight the word, or hand it to Sage.</p>
+              <img class="step-shot" src="assets/screens/dictionary-sheet.webp" width="900" height="1200" loading="lazy" alt="The word schedule held in a guide, with its meaning in a sheet at the bottom">
+            </li>
+            <li class="step" data-media="s-write">
+              <span class="num" aria-hidden="true">4</span>
+              <h3>Work it out by hand</h3>
+              <p>Write straight onto a PDF worksheet or open a notebook on lined, grid or dotted paper. Save a copy with your answers, or export a notebook as a PDF.</p>
+              <video class="step-shot" src="assets/video/handwriting.mp4" poster="assets/video/handwriting.webp" muted playsinline loop preload="none" aria-label="A worksheet being answered with the pen: a name, a sum, a triangle, an underline and a circle"></video>
+            </li>
+            <li class="step" data-media="s-ask">
+              <span class="num" aria-hidden="true">5</span>
+              <h3>Ask Sage to explain it another way</h3>
+              <p>Ask Sage, the tutor that runs on the tablet. It answers from offline study notes, names its source, and brings up a labelled diagram when one helps. Bring in a passage from Books or a note to ask about it, or ask for a worked example or a short quiz.</p>
+              <img class="step-shot" src="assets/screens/sage.webp" width="900" height="1200" loading="lazy" alt="Sage answering &quot;Show me a diagram of the water cycle&quot; with a labelled diagram of evaporation, condensation, precipitation and runoff">
+              <p class="credit">Water cycle diagram by Saskia Nowicki, Nancy Gladstone, Jacob Katuva and Heloise Greef, vectorised by Mrmw, <a href="https://commons.wikimedia.org/wiki/File:Water_cycle_diagram.svg">Wikimedia Commons</a>, CC BY-SA 4.0.</p>
+            </li>
+            <li class="step" data-media="s-plan">
+              <span class="num" aria-hidden="true">6</span>
+              <h3>Plan the review</h3>
+              <p>Add tomorrow's recall to the planner and start a Focus timer when you sit back down. A week of focused minutes builds up on the same screen.</p>
+              <img class="step-shot" src="assets/screens/planner.webp" width="900" height="1200" loading="lazy" alt="Dashboard with a month calendar, to-dos and the day's agenda">
+            </li>
+          </ol>
+
+          <div class="stage" aria-hidden="true">
+            <div class="device">
+              <div class="screen">
+                <img class="layer is-on" id="s-read" src="assets/screens/reading.webp" width="900" height="1200" alt="">
+                <video class="layer" id="s-listen" muted playsinline loop preload="none" poster="assets/video/read-aloud.webp"><source src="assets/video/read-aloud.mp4" type="video/mp4"></video>
+                <img class="layer" id="s-lookup" src="assets/screens/dictionary-sheet.webp" width="900" height="1200" loading="lazy" alt="">
+                <video class="layer" id="s-write" muted playsinline loop preload="none" poster="assets/video/handwriting.webp"><source src="assets/video/handwriting.mp4" type="video/mp4"></video>
+                <img class="layer" id="s-ask" src="assets/screens/sage.webp" width="900" height="1200" loading="lazy" alt="">
+                <img class="layer" id="s-plan" src="assets/screens/planner.webp" width="900" height="1200" loading="lazy" alt="">
+              </div>
+            </div>
+            <p class="note stage-note" id="stage-note">reading</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Games -->
+    <section id="breaks" class="breaks" aria-labelledby="breaks-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="breaks-title">Breaks that end when you want them to</h2>
+          <p>Four games and twelve puzzles, made for a slow screen: no timers you did not ask for, no streaks, nothing to buy. Every one saves as you play. Select any screen to see it large.</p>
+        </header>
+        <ul class="shelf" data-gallery="games">
+          <li>
+            <button type="button" class="tile" data-full="assets/video/triking.mp4" data-poster="assets/video/triking.webp" data-caption="TriKing: rotate and drop three-square pieces to clear rows.">
+              <span class="device small"><span class="screen"><video src="assets/video/triking.mp4" poster="assets/video/triking.webp" muted playsinline loop preload="none" aria-hidden="true"></video></span></span>
+              <span class="tile-text"><strong>TriKing</strong><span>Drop three-square pieces and clear the rows.</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile" data-full="assets/video/untangle.mp4" data-poster="assets/video/untangle.webp" data-caption="Untangle: drag the dots until no lines cross. Solved in three moves.">
+              <span class="device small"><span class="screen"><video src="assets/video/untangle.mp4" poster="assets/video/untangle.webp" muted playsinline loop preload="none" aria-hidden="true"></video></span></span>
+              <span class="tile-text"><strong>Untangle</strong><span>Move the dots until no lines cross.</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile" data-full="assets/video/tank-duel.mp4" data-poster="assets/video/tank-duel.webp" data-caption="Tank Duel: set the angle and power, allow for the wind, then fire.">
+              <span class="device small"><span class="screen"><video src="assets/video/tank-duel.mp4" poster="assets/video/tank-duel.webp" muted playsinline loop preload="none" aria-hidden="true"></video></span></span>
+              <span class="tile-text"><strong>Tank Duel</strong><span>Angle, power, wind. Play the computer or a friend.</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile" data-full="assets/screens/chess.webp" data-caption="Chess against the computer, with the legal moves marked for the piece you pick.">
+              <span class="device small"><span class="screen"><img src="assets/screens/chess.webp" width="900" height="1200" loading="lazy" alt=""></span></span>
+              <span class="tile-text"><strong>Chess</strong><span>Three levels, undo, play either side.</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile" data-full="assets/screens/sudoku.webp" data-caption="Sudoku, one of twelve puzzles, with notes, undo and a fresh grid whenever you like.">
+              <span class="device small"><span class="screen"><img src="assets/screens/sudoku.webp" width="900" height="1200" loading="lazy" alt=""></span></span>
+              <span class="tile-text"><strong>Sudoku</strong><span>Pencil notes, undo and redo.</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile" data-full="assets/screens/puzzles.webp" data-caption="Puzzles: Mines, Fifteen, Untangle, Flip, Pegs, Light Up, Tents, Bridges, Net, Picture Grid, Sudoku and Sixteen.">
+              <span class="device small"><span class="screen"><img src="assets/screens/puzzles.webp" width="900" height="1200" loading="lazy" alt=""></span></span>
+              <span class="tile-text"><strong>Twelve puzzles</strong><span>Mines, Bridges, Net, Picture Grid and more.</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile" data-full="assets/screens/battle.webp" data-caption="Battle: Tank Duel and Sea Battle, against the computer or a friend on the same tablet.">
+              <span class="device small"><span class="screen"><img src="assets/screens/battle.webp" width="900" height="1200" loading="lazy" alt=""></span></span>
+              <span class="tile-text"><strong>Sea Battle</strong><span>Find the fleet. A hit earns another shot.</span></span>
+            </button>
+          </li>
+        </ul>
+        <p class="shelf-hint note" aria-hidden="true">scroll sideways for more</p>
+      </div>
+    </section>
+
+    <!-- Tools -->
+    <section id="tools" class="tools sheet" aria-labelledby="tools-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="tools-title">The tools a student reaches for</h2>
+          <p>Kept one tap away on the Apps screen, and all of them work without a connection.</p>
+        </header>
+        <ul class="toolbox" data-gallery="tools">
+          <li><button type="button" class="tool" data-full="assets/screens/graph.webp" data-caption="Calculator: scientific keys, unit conversion, and a graph of up to two functions."><span class="device small"><span class="screen"><img src="assets/screens/graph.webp" width="900" height="1200" loading="lazy" alt=""></span></span><strong>Calculator</strong><span>Scientific, conversions and graphs.</span></button></li>
+          <li><button type="button" class="tool" data-full="assets/screens/dictionary.webp" data-caption="Dictionary: an offline English dictionary from Princeton WordNet, every meaning numbered."><span class="device small"><span class="screen"><img src="assets/screens/dictionary.webp" width="900" height="1200" loading="lazy" alt=""></span></span><strong>Dictionary</strong><span>Offline, every meaning listed.</span></button></li>
+          <li><button type="button" class="tool" data-full="assets/screens/focus.webp" data-caption="Focus: study blocks with breaks, a timer, a stopwatch and the last seven days of focused time."><span class="device small"><span class="screen"><img src="assets/screens/focus.webp" width="900" height="1200" loading="lazy" alt=""></span></span><strong>Focus</strong><span>Study blocks, breaks and a weekly log.</span></button></li>
+          <li><button type="button" class="tool" data-full="assets/screens/library-grid.webp" data-caption="Library as a grid of covers. Get books over Wi-Fi from Calibre or a catalogue, or copy them across."><span class="device small"><span class="screen"><img src="assets/screens/library-grid.webp" width="900" height="1200" loading="lazy" alt=""></span></span><strong>Library</strong><span>Covers, progress and Calibre.</span></button></li>
+          <li><button type="button" class="tool" data-full="assets/screens/notebooks.webp" data-caption="Notebooks: start one on blank, lined, grid or dotted paper and export it as a PDF."><span class="device small"><span class="screen"><img src="assets/screens/notebooks.webp" width="900" height="1200" loading="lazy" alt=""></span></span><strong>Notebooks</strong><span>Four paper types, PDF export.</span></button></li>
+          <li><button type="button" class="tool" data-full="assets/screens/welcome.webp" data-caption="Setup works offline: language, appearance and study preferences, and it picks up where you left off."><span class="device small"><span class="screen"><img src="assets/screens/welcome.webp" width="900" height="1200" loading="lazy" alt=""></span></span><strong>Setup</strong><span>Guided, offline, resumable.</span></button></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Offline and Sage -->
+    <section id="offline" class="offline" aria-labelledby="offline-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="offline-title">Your tutor stays on your tablet</h2>
+          <p>Sage can take a passage from Books or a text note as context. Ask it for a worked example, a summary or a practice quiz. Its library of 69 labelled study diagrams, from cells to the solar system, comes up when a question needs one.</p>
+          <p>The bootable prototype runs a compatible model locally through llama.cpp. The Windows preview uses Ollama on the same PC. Installing a model may need one download first.</p>
+        </div>
+        <dl class="ledger">
+          <div>
+            <dt>Works offline</dt>
+            <dd>Read and annotate your files, listen with Read aloud, write in notebooks, look up words, plan sessions, play, and ask an installed Sage model.</dd>
+          </div>
+          <div>
+            <dt>Needs a connection</dt>
+            <dd>Getting books from Calibre or online catalogues, browsing the web, and downloading Store items, models and updates.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Honest platform status -->
+    <section id="runs" class="runs sheet" aria-labelledby="runs-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="runs-title">Where it runs today</h2>
+          <p>MarginOS is a working prototype. It has not yet been tested on a physical e-ink tablet, and we would rather say so than promise.</p>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col">What that means</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">x86-64 virtual tablet (QEMU)</th><td><span class="status ok">Runs</span></td><td>Boots into MarginOS on a portrait virtual tablet with a data disk that persists. Every capture on this page comes from it.</td></tr>
+              <tr><th scope="row">Windows desktop preview</th><td><span class="status ok">Runs</span></td><td>A resizable preview with simulated system events, for design and app development.</td></tr>
+              <tr><th scope="row">ARM64 and Raspberry Pi</th><td><span class="status mid">Builds</span></td><td>The SD-card image builds and the ARM64 system runs in QEMU. Testing on a physical Pi is still ahead.</td></tr>
+              <tr><th scope="row">Kindle Paperwhite 3 and 4</th><td><span class="status mid">Builds</span></td><td>An ARMv7 build targets jailbroken devices. Read the device and firmware notes before trying it.</td></tr>
+              <tr><th scope="row">PineNote-class tablets</th><td><span class="status next">Next</span></td><td>The first real e-ink target: display refresh and ghosting, pen accuracy, palm rejection, suspend and battery life.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section id="roadmap" class="roadmap" aria-labelledby="road-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="road-title">Where it goes next</h2>
+          <p>The long-term goal is the best e-reader OS for students, on a range of devices, with the same study tools everywhere.</p>
+        </header>
+        <ol class="road">
+          <li><h3>Prove it on a real tablet</h3><p>Bring MarginOS up on PineNote-class hardware and tune refresh, pen and battery there.</p></li>
+          <li><h3>Smooth reading and writing</h3><p>Better typography and PDF navigation, and an easier path between a page, a mark on it and a notebook.</p></li>
+          <li><h3>Easy to live with</h3><p>Simple import and export, updates and recovery you can rely on, and a Sage tuned to a tablet's memory and battery.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- About us: the goal, the vision and the founder -->
+    <section id="about" class="about sheet" aria-labelledby="about-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="about-title">About us</h2>
+          <p>MarginOS is an independent startup. It started with a simple question: why does every screen a student owns pull them away from studying?</p>
+        </header>
+
+        <div class="about-grid">
+          <div class="creed">
+            <article class="creed-item">
+              <p class="note creed-label" aria-hidden="true">our goal</p>
+              <h3>Give every student a quiet, private place to study that works without a connection.</h3>
+              <p>Reading, listening, writing by hand, asking for help and planning belong on one calm screen. No feeds, no ads, no account, and nothing that sends a student's questions away from their own device.</p>
+            </article>
+            <article class="creed-item">
+              <p class="note creed-label" aria-hidden="true">our vision</p>
+              <h3>The best e-reader OS for students, on the devices they already have and the ones to come.</h3>
+              <p>One set of study tools that feels the same on any e-ink tablet, built with care for how students actually study, and honest about what works today.</p>
+            </article>
+          </div>
+
+          <aside class="founder" aria-labelledby="founder-title">
+            <img class="founder-mark" src="assets/margin-mark.svg" width="92" height="92" alt="">
+            <p class="founder-role">Founder and maker</p>
+            <h3 id="founder-title">Michael Tettey</h3>
+            <p>Michael designs and builds MarginOS: the system underneath, the study apps and the games. Every screen on this page comes from the prototype he built.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="faq-band sheet" aria-labelledby="faq-title">
+      <div class="wrap">
+        <h2 id="faq-title">Questions people ask</h2>
+        <div class="faq">
+          <details><summary>Do I need an account or an internet connection?</summary><p>There is no MarginOS account. Once your books and a Sage model are on the tablet, you can study offline.</p></details>
+          <details><summary>Can I get it on an e-ink tablet today?</summary><p>Not yet. MarginOS runs today on a virtual tablet and a Windows preview while we bring it to real e-ink hardware, starting with PineNote-class tablets.</p></details>
+          <details><summary>Can I use my own books and notes?</summary><p>Yes. Bring EPUBs, PDFs and comics into Books, send them from Calibre over Wi-Fi, bookmark and highlight, write on PDF pages and export notebooks as PDF files.</p></details>
+          <details><summary>Which languages can Read aloud speak?</summary><p>English, Spanish, French, German, Italian, Portuguese, Dutch and Swahili. It picks the voice from the book's language and runs entirely on the tablet.</p></details>
+          <details><summary>What is MarginOS built on?</summary><p>MarginOS is our own software, built on Alpine Linux and other open-source components. Those components keep their own licences, and the tablet lists every one of them under Settings, About &amp; power, Credits.</p></details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="wrap bar">
+      <span class="brand small"><img src="assets/margin-mark.svg" width="24" height="24" alt="">MarginOS</span>
+      <ul class="foot-facts"><li>&copy; 2026 MarginOS. All rights reserved.</li><li>Built on Alpine Linux</li><li>Fonts under the <a href="fonts/OFL-inter.txt">SIL Open Font License</a></li></ul>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" aria-label="Screen, shown large">
+    <div class="lb-frame">
+      <div class="device large"><div class="screen lb-media"></div></div>
+      <p class="lb-caption"></p>
+      <div class="lb-controls">
+        <button type="button" class="lb-prev" aria-label="Previous screen">Previous</button>
+        <button type="button" class="lb-close">Close</button>
+        <button type="button" class="lb-next" aria-label="Next screen">Next</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+// MarginOS landing page: the hero's screen switcher, the study-session tablet
+// that follows the scroll, videos that play only while on screen, a lightbox
+// for the games and tools.
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Show one layer in a screen, with an e-ink style flash on the change.
+  function show(screen, layer, asked) {
+    if (!layer || layer.classList.contains("is-on")) return;
+    screen.querySelectorAll(".layer").forEach((l) => {
+      const on = l === layer;
+      l.classList.toggle("is-on", on);
+      if (l.tagName === "VIDEO" && !on) l.pause();
+    });
+    if (!still.matches) {
+      screen.classList.remove("flash");
+      void screen.offsetWidth;
+      screen.classList.add("flash");
+    }
+    // Clips start by themselves only for people who have not asked for less motion.
+    if (layer.tagName === "VIDEO" && (asked || !still.matches)) layer.play().catch(() => {});
+  }
+
+  // Hero switcher
+  const heroScreen = document.querySelector("#hero-screen .screen");
+  const switcher = document.querySelector(".switcher");
+  if (heroScreen && switcher) {
+    switcher.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-show]");
+      if (!b) return;
+      switcher.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      show(heroScreen, heroScreen.querySelector(`[data-screen="${b.dataset.show}"]`), true);
+    });
+  }
+
+  // Study session: the step in the middle of the window drives the tablet.
+  const steps = [...document.querySelectorAll(".step")];
+  const stage = document.querySelector(".stage");
+  const stageScreen = stage && stage.querySelector(".screen");
+  const stageNote = document.getElementById("stage-note");
+  const labels = { "s-read": "reading", "s-listen": "listening", "s-lookup": "looking it up", "s-write": "writing by hand", "s-ask": "asking Sage", "s-plan": "planning tomorrow" };
+  const stageShown = () => stage && getComputedStyle(stage).display !== "none";
+  function activate(step) {
+    steps.forEach((s) => s.classList.toggle("is-active", s === step));
+    if (!stageShown()) return;
+    show(stageScreen, document.getElementById(step.dataset.media));
+    if (stageNote) stageNote.textContent = labels[step.dataset.media] || "";
+  }
+  if (steps.length && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) activate(en.target); });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    steps.forEach((s) => io.observe(s));
+  }
+
+  // Small videos (game tiles, stacked step clips) play only while visible,
+  // and not at all for people who ask for less motion.
+  const inline = document.querySelectorAll(".tile video, .step-shot");
+  if ("IntersectionObserver" in window) {
+    const vio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const v = en.target;
+        if (v.tagName !== "VIDEO" || getComputedStyle(v).display === "none") return;
+        if (en.isIntersecting && !still.matches) v.play().catch(() => {});
+        else v.pause();
+      });
+    }, { threshold: 0.4 });
+    inline.forEach((v) => vio.observe(v));
+  }
+
+  // Lightbox for the games and tools
+  const box = document.querySelector(".lightbox");
+  if (box && box.showModal) {
+    const media = box.querySelector(".lb-media");
+    const caption = box.querySelector(".lb-caption");
+    let group = [], at = 0, opener = null;
+    function render() {
+      const t = group[at];
+      media.replaceChildren();
+      let el;
+      if (t.dataset.full.endsWith(".mp4")) {
+        el = document.createElement("video");
+        Object.assign(el, { src: t.dataset.full, poster: t.dataset.poster || "", muted: true, loop: true, playsInline: true, controls: true });
+        if (!still.matches) el.autoplay = true;
+      } else {
+        el = document.createElement("img");
+        el.src = t.dataset.full;
+        el.alt = t.dataset.caption;
+      }
+      media.append(el);
+      caption.textContent = t.dataset.caption;
+    }
+    document.querySelectorAll("[data-gallery]").forEach((list) => {
+      const items = [...list.querySelectorAll("button[data-full]")];
+      items.forEach((b, i) => b.addEventListener("click", () => {
+        group = items; at = i; opener = b; render(); box.showModal();
+      }));
+    });
+    const step = (d) => { at = (at + d + group.length) % group.length; render(); };
+    box.querySelector(".lb-prev").addEventListener("click", () => step(-1));
+    box.querySelector(".lb-next").addEventListener("click", () => step(1));
+    box.querySelector(".lb-close").addEventListener("click", () => box.close());
+    box.addEventListener("click", (e) => { if (e.target === box || e.target.classList.contains("lb-frame")) box.close(); });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    });
+    box.addEventListener("close", () => { media.replaceChildren(); if (opener) opener.focus(); });
+  }
+
+})();
+  </script>
+</body>
+</html>
